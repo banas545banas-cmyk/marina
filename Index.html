@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Love Marina</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #000;
+            min-height: 100vh;
+            overflow: hidden;
+            position: relative;
+            font-family: Arial, sans-serif;
+        }
+
+        .main-container {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .love-display {
+            position: relative;
+            width: 90%;
+            max-width: 800px;
+            height: 600px;
+            background: radial-gradient(circle at center, rgba(255, 20, 147, 0.1) 0%, rgba(0, 0, 0, 0.8) 70%);
+            border-radius: 20px;
+            border: 2px solid rgba(255, 20, 147, 0.3);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            gap: 15px;
+        }
+
+        .love-item {
+            position: relative;
+            font-size: 3rem;
+            animation: glow 2s ease-in-out infinite alternate;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .love-item:hover {
+            transform: scale(1.2);
+            filter: brightness(1.5);
+        }
+
+        .love-text {
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.4em;
+            color: #fff;
+            font-weight: bold;
+            text-shadow: 0 0 10px rgba(255, 20, 147, 0.8);
+            white-space: nowrap;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            margin-top: 5px;
+        }
+
+        .love-item:hover .love-text {
+            opacity: 1;
+        }
+
+        @keyframes glow {
+            from {
+                filter: drop-shadow(0 0 5px currentColor);
+            }
+            to {
+                filter: drop-shadow(0 0 20px currentColor) drop-shadow(0 0 30px currentColor);
+            }
+        }
+
+        .heart {
+            color: #ff1744;
+        }
+
+        .flower {
+            color: #ff4081;
+        }
+
+        .floating-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 4rem;
+            color: #fff;
+            text-shadow: 0 0 30px rgba(255, 20, 147, 0.8);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 200;
+        }
+
+        .floating-message.show {
+            animation: messageFloat 3s ease-out forwards;
+        }
+
+        @keyframes messageFloat {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.5);
+            }
+            50% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1.2);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -70%) scale(1);
+            }
+        }
+
+        .particle {
+            position: absolute;
+            pointer-events: none;
+            animation: particleFloat 3s ease-out forwards;
+        }
+
+        @keyframes particleFloat {
+            0% {
+                opacity: 1;
+                transform: translate(0, 0) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(var(--x), var(--y)) scale(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .love-display {
+                width: 95%;
+                height: 500px;
+                gap: 10px;
+            }
+            
+            .love-item {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <div class="love-display" id="loveDisplay">
+            <!-- سيتم إضافة العناصر هنا -->
+        </div>
+    </div>
+
+    <div class="floating-message" id="floatingMessage">I Love You Marina 💕</div>
+
+    <script>
+        const loveDisplay = document.getElementById('loveDisplay');
+        const floatingMessage = document.getElementById('floatingMessage');
+
+        const heartEmojis = ['❤️', '💖', '💕', '💗', '💓', '💞', '💘'];
+        const flowerEmojis = ['🌹', '🌸', '🌺', '🌷', '🌼', '💐', '🌻'];
+
+        function createLoveItem() {
+            const item = document.createElement('div');
+            item.className = 'love-item';
+            
+            const isHeart = Math.random() > 0.3;
+            
+            if (isHeart) {
+                item.classList.add('heart');
+                const randomHeart = heartEmojis[Math.floor(Math.random() * heartEmojis.length)];
+                item.innerHTML = `
+                    ${randomHeart}
+                    <span class="love-text">I love you Marina</span>
+                `;
+            } else {
+                item.classList.add('flower');
+                const randomFlower = flowerEmojis[Math.floor(Math.random() * flowerEmojis.length)];
+                item.innerHTML = `
+                    ${randomFlower}
+                    <span class="love-text">I love you Marina</span>
+                `;
+            }
+            
+            // إضافة تأثير عند النقر
+            item.addEventListener('click', function(e) {
+                createParticles(e.pageX, e.pageY);
+                this.style.animation = 'none';
+                setTimeout(() => {
+                    this.style.animation = 'glow 2s ease-in-out infinite alternate';
+                }, 10);
+            });
+            
+            return item;
+        }
+
+        function createParticles(x, y) {
+            for (let i = 0; i < 8; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.innerHTML = '✨';
+                particle.style.left = x + 'px';
+                particle.style.top = y + 'px';
+                particle.style.fontSize = '1.5rem';
+                particle.style.setProperty('--x', (Math.random() - 0.5) * 200 + 'px');
+                particle.style.setProperty('--y', (Math.random() - 0.5) * 200 + 'px');
+                
+                document.body.appendChild(particle);
+                
+                setTimeout(() => {
+                    particle.remove();
+                }, 3000);
+            }
+        }
+
+        function fillScreen() {
+            loveDisplay.innerHTML = '';
+            const itemCount = Math.floor(Math.random() * 20) + 30;
+            
+            for (let i = 0; i < itemCount; i++) {
+                setTimeout(() => {
+                    const item = createLoveItem();
+                    loveDisplay.appendChild(item);
+                }, i * 50);
+            }
+        }
+
+        function showMessage() {
+            floatingMessage.classList.remove('show');
+            setTimeout(() => {
+                floatingMessage.classList.add('show');
+            }, 10);
+        }
+
+        function addRandomItem() {
+            const item = createLoveItem();
+            const randomX = Math.random() * (loveDisplay.offsetWidth - 60);
+            const randomY = Math.random() * (loveDisplay.offsetHeight - 60);
+            
+            item.style.position = 'absolute';
+            item.style.left = randomX + 'px';
+            item.style.top = randomY + 'px';
+            
+            loveDisplay.appendChild(item);
+        }
+
+        // بدء تلقائي
+        window.addEventListener('load', () => {
+            setTimeout(fillScreen, 500);
+            setTimeout(showMessage, 2000);
+        });
+
+        // إضافة عنصر عشوائي كل 3 ثواني
+        setInterval(() => {
+            if (loveDisplay.children.length < 50) {
+                addRandomItem();
+            }
+        }, 3000);
+
+        // إظهار الرسالة كل 15 ثانية
+        setInterval(() => {
+            showMessage();
+        }, 15000);
+    </script>
+</body>
+</html>
